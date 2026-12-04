@@ -1,0 +1,149 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2908
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 **Product Requirements Document (PRD)**  \
+**Thomistic Cardinal Virtues Assessment (MVP)**\
+\
+**Version:** 1.0  \
+**Date:** December 4, 2026  \
+**Status:** Ready for MVP implementation  \
+**Owner:** Emmett Storts\
+\
+### 1. Overview\
+A simple, single-purpose web tool that lets a user take a 100-question self-assessment of the four cardinal virtues (Prudence, Justice, Fortitude, Temperance) and their integral parts as described by St. Thomas Aquinas in the *Summa Theologica* (primarily II-II). Upon completion, the tool generates a downloadable PDF report with absolute scores, qualitative bands, and short explanations drawn strictly from the *Summa*. Nothing is stored server-side or client-side beyond the browser session.\
+\
+**Primary goal:** Deliver a bare-bones, working MVP that a coding agent can implement quickly and that the product owner can later refine (especially item wording and report text).\
+\
+### 2. Goals & Success Criteria\
+- User can complete the full 100-question assessment in one sitting.\
+- Absolute scores + Low/Average/High bands are calculated client-side.\
+- A clean, multi-page PDF report is generated and downloaded.\
+- Visual design is minimal and closely resembles the understandmyself.com aesthetic (clean typography, generous whitespace, simple progress indicator).\
+- All report explanatory text is grounded in the *Summa*.\
+- Zero data persistence, accounts, or external services.\
+\
+### 3. Scope\
+\
+**In scope (MVP)**\
+- Single-page or multi-step questionnaire (100 Likert items).\
+- Client-side scoring.\
+- Client-side PDF generation and download.\
+- Summary page + per-virtue (and integral-part) sections in the report.\
+- Short *Summa*-based high/low descriptions.\
+- Basic progress indicator and ability to navigate backward one question.\
+- Minimal responsive CSS.\
+\
+**Out of scope (explicitly deferred)**\
+- User accounts, login, saved reports, or history.\
+- Payment or subscription features.\
+- Population norms or percentiles.\
+- Analytics, tracking, cookies, or localStorage of results.\
+- Mobile app, PWA offline support beyond basic functionality.\
+- Admin interface or content-management system.\
+- Automated item validation or psychometric analysis.\
+- Images in the PDF (text-only is acceptable for MVP).\
+\
+### 4. User Flow\
+1. Land on a simple start page with a short description and a \'93Begin Assessment\'94 button.\
+2. Answer 100 questions one at a time (or in small batches if preferred), with a progress indicator.\
+3. After the final question, see a brief \'93Generating report\'85\'94 state.\
+4. Automatically download a PDF report.\
+5. Optional: show a simple \'93Report downloaded\'94 confirmation with a link to re-download if needed.\
+\
+### 5. Functional Requirements\
+\
+**5.1 Questionnaire**\
+- Exactly 100 items, 25 per cardinal virtue.\
+- Response format: 5-point Likert scale (1 = Strongly Disagree, 5 = Strongly Agree).\
+- Mix of positively worded and reverse-scored items.\
+- Items must be concrete behavioral or dispositional statements derived from Aquinas\'92s descriptions of the virtue, its integral parts, and the opposing vices.\
+- Fixed order (no randomization required for MVP).\
+- All items must be answered before the report can be generated.\
+\
+**5.2 Scoring**\
+- Reverse-score designated items.\
+- For each cardinal virtue and each scored integral part, compute the arithmetic mean of its items (after reverse-scoring).\
+- Map each mean to a qualitative band using these thresholds (adjustable later):\
+  - Low: mean < 2.5\
+  - Average: 2.5 \uc0\u8804  mean \u8804  3.5\
+  - High: mean > 3.5\
+- Also display the raw mean (e.g., 3.8 / 5.0) and the band.\
+- No percentiles.\
+\
+**5.3 Item Bank & Report Text Generation (MVP responsibility of coding agent)**\
+The coding agent shall produce the initial content files:\
+\
+- **Item bank** (JSON recommended): 100 items with fields:\
+  - `id`\
+  - `text`\
+  - `virtue` (Prudence | Justice | Fortitude | Temperance)\
+  - `integral_part` (string or null)\
+  - `reverse` (boolean)\
+  - optional `source_note` (e.g., \'93ST II-II, Q.49, a.1\'94)\
+\
+- **Report templates**: Short high-score and low-score description paragraphs for each virtue and each integral part. Every sentence must be supportable by the *Summa*.\
+\
+**Recommended distribution of the 25 items per virtue** (agent may adjust slightly for balance):\
+\
+| Virtue       | Integral / Quasi-Integral Parts (target items)                          | Notes |\
+|--------------|--------------------------------------------------------------------------|-------|\
+| Prudence     | Memory (3), Understanding (3), Docility (3), Shrewdness (3), Reason (3), Foresight (3), Circumspection (3), Caution (4) | Eight quasi-integral parts (ST II-II, Q.49) |\
+| Justice      | Do good (12), Avoid evil (13)                                            | Quasi-integral parts (ST II-II, Q.79) |\
+| Fortitude    | Attack/Resistance aspect (8), Endurance aspect (8), Magnanimity (3), Patience (3), Perseverance (3) | Blend of quasi-integral acts and key potential parts |\
+| Temperance   | Shamefacedness (12), Honesty (13)                                        | Integral parts (ST II-II, QQ.144\'96145) |\
+\
+**5.4 PDF Report Structure**\
+- Cover / title page with assessment name and date.\
+- Disclaimer (self-report only; for personal reflection; not a substitute for examination of conscience or spiritual direction; based on Aquinas\'92s treatment of the acquired moral virtues).\
+- Summary page: four cardinal-virtue scores (mean + band) in a simple table or list.\
+- One section per cardinal virtue containing:\
+  - Virtue score + band.\
+  - Short high-score description.\
+  - Short low-score description.\
+  - Sub-sections for each integral part that was scored (score + band + short high/low text).\
+- Clean, readable typography. Page numbers. No external images required for MVP.\
+\
+### 6. Technical Requirements & Recommendations\
+- **Architecture:** Fully client-side. Static HTML/CSS/JS (vanilla preferred for simplicity; a lightweight library is acceptable if it reduces complexity).\
+- **PDF generation:** Client-side using `pdf-lib`, `jsPDF`, or equivalent. Generate and trigger download; do not send data to any server.\
+- **Data files:** Item bank and report templates as static JSON or JS modules that the front-end imports.\
+- **State:** All state lives in memory for the duration of the session only.\
+- **Browser support:** Modern evergreen browsers (Chrome, Firefox, Safari, Edge). Basic mobile responsiveness.\
+- **Hosting:** Any static host (GitHub Pages, Netlify, Vercel, etc.).\
+- **Code organization suggestion:**\
+  - `questions.json` (or `.js`)\
+  - `scoring.js`\
+  - `report-templates.js`\
+  - `pdf-generator.js`\
+  - `index.html` + minimal CSS\
+  - `app.js` (orchestration)\
+\
+### 7. Non-Functional Requirements\
+- Load time under 2 seconds on a typical connection.\
+- Complete assessment and PDF generation without any network requests after initial page load.\
+- Accessible enough for keyboard navigation and sufficient color contrast.\
+- Source code must be clear enough that item text and report wording can be edited later without major refactoring.\
+\
+### 8. Content Guidelines (Mandatory for Agent)\
+- Every item and every report paragraph must be traceable to the *Summa Theologica*.\
+- Prefer close paraphrases or accurate summaries over invention.\
+- Avoid modern psychological jargon, political commentary, career advice, or sex-difference statements.\
+- Include a short source note in the item bank where practical.\
+- The agent should generate the first-draft item bank and report templates as part of the MVP; the product owner will review and refine wording afterward.\
+\
+### 9. Assumptions & Open Items\
+- Thresholds for Low/Average/High bands are initial recommendations and may be tuned after review.\
+- Exact split of the 25 items across integral parts can be adjusted by the agent for balance, provided the total remains 25 per virtue.\
+- No normative data will be collected or used.\
+- The tool is for personal/educational reflection only.\
+\
+### 10. Deliverables Expected from Coding Agent\
+1. Working static web application meeting all in-scope requirements.\
+2. Complete 100-item JSON (or equivalent) item bank.\
+3. Complete report-template content for all virtues and integral parts.\
+4. README with instructions to run locally and deploy.\
+5. Brief note listing any deviations from this PRD and the rationale.}
